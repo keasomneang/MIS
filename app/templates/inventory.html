@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory Management{% endblock %}
+
+{% block content %}
+<div class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="hero-badge"><i class="bi bi-box2-heart-fill"></i> Smart inventory</span>
+            <h1 class="hero-title mt-3">Inventory Management</h1>
+            <p class="hero-text">Manage product details, pricing, stock levels, and images from a streamlined interface designed for daily updates.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a href="{{ url_for('inventory.create') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle me-2"></i>Add Product
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <h2 class="page-title mb-1">Product List</h2>
+                <p class="page-subtitle">View and update all inventory items in one place.</p>
+            </div>
+            <span class="badge-soft">{{ products|length }} items</span>
+        </div>
+
+        <div class="table-shell">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 90px;">Image</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Price</th>
+                        <th scope="col">Stock</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>
+                            <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}" alt="{{ product.name }}" class="product-image-thumb">
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ product.name }}</div>
+                            <small class="text-muted">ID: {{ product.id }}</small>
+                            {% if product.category %}<div class="text-muted">Category: {{ product.category }}</div>{% endif %}
+                        </td>
+                        <td>${{ "%.2f"|format(product.price) }}</td>
+                        <td><span class="badge-soft">{{ product.stock }} in stock</span></td>
+                        <td>{{ product.category or '' }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('inventory.detail', id=product.id) }}" class="btn btn-sm btn-outline-secondary me-2">Stock</a>
+                            <button class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#editProductModal-{{ product.id }}">Edit</button>
+                            <form action="{{ url_for('inventory.delete', id=product.id) }}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this product?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <div class="modal fade" id="editProductModal-{{ product.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Edit Product</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <form action="{{ url_for('inventory.edit', id=product.id) }}" method="post" enctype="multipart/form-data">
+                                    <div class="modal-body p-4">
+                                        <div class="mb-3">
+                                            <label class="form-label">Product Name</label>
+                                            <input type="text" class="form-control" name="name" value="{{ product.name }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Price</label>
+                                            <input type="number" step="0.01" class="form-control" name="price" value="{{ product.price }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Stock</label>
+                                            <input type="number" class="form-control" name="stock" value="{{ product.stock }}" required>
+                                        </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Category</label>
+                                                <input type="text" class="form-control" name="category" value="{{ product.category or '' }}">
+                                            </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Change Image</label>
+                                            <input type="file" class="form-control" name="image" accept="image/*">
+                                            <small class="text-muted d-block mt-2">Current: {{ product.image_url }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('inventory.add') }}" method="post" enctype="multipart/form-data">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Price</label>
+                        <input type="number" step="0.01" class="form-control" name="price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Stock</label>
+                        <input type="number" class="form-control" name="stock" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Product Image</label>
+                        <input type="file" class="form-control" name="image" accept="image/*">
+                        <div class="form-text">If a product with the same name already exists, this form will add the quantity to that product instead of creating a duplicate entry.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <input type="text" class="form-control" name="category" placeholder="e.g., Drink, Food, Electronics">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Add Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

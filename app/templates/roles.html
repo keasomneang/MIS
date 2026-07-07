@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Role Management{% endblock %}
+
+{% block content %}
+<div class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="hero-badge"><i class="bi bi-shield-check"></i> Access control</span>
+            <h1 class="hero-title mt-3">User Role Management</h1>
+            <p class="hero-text">Create users and manage access levels with a cleaner screen that is easier for administrators to use.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <button class="btn btn-primary btn-lg" type="button" data-bs-toggle="collapse" data-bs-target="#createUserCollapse" aria-expanded="false" aria-controls="createUserCollapse">
+                <i class="bi bi-person-plus me-2"></i>Create User
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="collapse mb-4" id="createUserCollapse">
+    <div class="card">
+        <div class="card-body p-4">
+            <h2 class="page-title mb-1">Create a New User</h2>
+            <p class="page-subtitle mb-4">Add a staff member or administrator account.</p>
+            <form action="{{ url_for('admin.roles') }}" method="POST">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="role" class="form-label">Role</label>
+                        <select class="form-select" id="role" name="role">
+                            <option value="staff" selected>Staff</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-success w-100">Create</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <h2 class="page-title mb-1">Existing Users</h2>
+                <p class="page-subtitle">Update roles for users in the system.</p>
+            </div>
+            <span class="badge-soft">{{ users|length }} users</span>
+        </div>
+
+        <div class="table-shell">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Username</th>
+                        <th scope="col">Current Role</th>
+                        <th scope="col" style="width: 220px;">Change Role</th>
+                        <th scope="col" class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td class="fw-semibold">{{ user.username }}</td>
+                        <td>
+                            <span class="badge bg-{% if user.role == 'admin' %}primary{% else %}secondary{% endif %}">
+                                {{ user.role }}
+                            </span>
+                        </td>
+                        <form action="{{ url_for('admin.update_role', user_id=user.id) }}" method="POST">
+                            <td>
+                                <select class="form-select form-select-sm" name="role" {% if user.id == g.user.id %}disabled{% endif %}>
+                                    <option value="staff" {% if user.role == 'staff' %}selected{% endif %}>Staff</option>
+                                    <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+                                </select>
+                            </td>
+                            <td class="text-end">
+                                {% if user.id != g.user.id %}
+                                <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                                {% else %}
+                                <span class="text-muted small">Current account</span>
+                                {% endif %}
+                            </td>
+                        </form>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Product Stock Adjustment{% endblock %}
+
+{% block content %}
+<div class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="hero-badge"><i class="bi bi-box-seam"></i> Product Details</span>
+            <h1 class="hero-title mt-3">{{ product.name }}</h1>
+            <p class="hero-text">Update stock levels or review the current product image and pricing information.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-arrow-left-circle me-2"></i>Back to Inventory
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-4">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}" alt="{{ product.name }}" class="product-image-thumb">
+                <div>
+                    <h2 class="mb-1">{{ product.name }}</h2>
+                    <p class="mb-1 text-muted">ID: {{ product.id }}</p>
+                    <strong class="text-primary">${{ "%.2f"|format(product.price) }}</strong>
+                    {% if product.category %}
+                        <div class="text-muted">Category: {{ product.category }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+                <h5 class="mb-2">Current stock</h5>
+                <p class="fs-4">{{ product.stock }} units available</p>
+                <p class="mb-0">
+                    <strong>Store:</strong>
+                    {% if product.store_name %}
+                        {{ product.store_name }}{% if product.store_location %} — {{ product.store_location }}{% endif %}
+                    {% else %}
+                        <span class="text-muted">Not assigned</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <h3 class="mb-4">Add Stock</h3>
+            <form action="{{ url_for('inventory.add_stock', id=product.id) }}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Quantity to add</label>
+                    <input type="number" class="form-control" name="quantity" min="1" value="1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>Add Stock
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

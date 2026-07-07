@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="hero-badge"><i class="bi bi-stars"></i> Overview</span>
+            <h1 class="hero-title mt-3">Business dashboard made simple</h1>
+            <p class="hero-text">Track products, monitor users, and review recent sales from one clean screen designed for fast daily work.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <span class="badge-soft"><i class="bi bi-activity me-2"></i>Live reporting</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4 col-md-6">
+        <div class="card metric-card primary h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Total Products</div>
+                    <div class="metric-value mt-2" id="total-products">--</div>
+                </div>
+                <i class="bi bi-box-seam metric-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="card metric-card success h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Staff Users</div>
+                    <div class="metric-value mt-2" id="total-staff">--</div>
+                </div>
+                <i class="bi bi-people metric-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="card metric-card info h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Admins</div>
+                    <div class="metric-value mt-2" id="total-admins">--</div>
+                </div>
+                <i class="bi bi-person-check metric-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-graph-up-arrow me-2"></i>Top 5 Best-Selling Products</span>
+                <span class="text-muted small">Updated automatically</span>
+            </div>
+            <div class="card-body">
+                <div id="top-products-chart-container">
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-receipt-cutoff me-2"></i>Recent Sales</span>
+                <span class="text-muted small">Latest activity</span>
+            </div>
+            <div id="recent-sales-container" class="card-body" style="max-height: 420px; overflow-y: auto;">
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart-fill me-2"></i>Inventory Status
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center">
+                <div id="inventory-chart-container" class="mt-2">
+                    <canvas id="inventoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="saleDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title mb-1">Sale Detail</h5>
+                    <small class="text-muted" id="sale-detail-meta">Loading...</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="sale-detail-body" class="table-shell">
+                    <div class="empty-state">Select a sale to view details.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

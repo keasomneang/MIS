@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Product{% endblock %}
+
+{% block content %}
+<div class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="hero-badge"><i class="bi bi-plus-circle"></i> Create Product</span>
+            <h1 class="hero-title mt-3">Add a new product</h1>
+            <p class="hero-text">Enter the product details and save.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-arrow-left-circle me-2"></i>Back to Inventory
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <form action="{{ url_for('inventory.add') }}" method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label class="form-label">Product Name</label>
+            <input type="text" class="form-control" name="name" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Price</label>
+            <input type="number" step="0.01" class="form-control" name="price" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Stock</label>
+            <input type="number" class="form-control" name="stock" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Category</label>
+            <input type="text" class="form-control" name="category" placeholder="e.g., Drink, Food, Electronics">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Product Image</label>
+            <input type="file" class="form-control" name="image" accept="image/*">
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save me-2"></i>Save Product
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Assign Product to Store{% endblock %}
+
+{% block content %}
+<div class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="hero-badge"><i class="bi bi-shop"></i> Assign Store</span>
+            <h1 class="hero-title mt-3">Assign "{{ product.name }}" to a store</h1>
+            <p class="hero-text">Choose an existing store or create a new one for this product.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a href="{{ url_for('inventory.detail', id=product.id) }}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-arrow-left-circle me-2"></i>Back to Product
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <form action="{{ url_for('inventory.assign_store', id=product.id) }}" method="post">
+        <div class="mb-3">
+            <label class="form-label">Current assigned store</label>
+            <input type="text" class="form-control" readonly value="{% if assigned_store_name %}{{ assigned_store_name }}{% if assigned_store_location %} — {{ assigned_store_location }}{% endif %}{% else %}No store assigned{% endif %}">
+        </div>
+        <div class="mb-4 text-center">or</div>
+        <div class="mb-3">
+            <label class="form-label">New store name</label>
+            <input type="text" class="form-control" name="new_store_name">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">New store location</label>
+            <input type="text" class="form-control" name="new_store_location">
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle me-2"></i>Assign Store
+        </button>
+    </form>
+</div>
+{% endblock %}
