@@ -12,6 +12,9 @@ bp = Blueprint('inventory', __name__, url_prefix='/inventory')
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
 
+# Preset category choices for products
+CATEGORY_CHOICES = ['Drink', 'Food', 'Electronics', 'Other']
+
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
@@ -29,34 +32,31 @@ def save_image(image_file):
 
 def ensure_products_store_fields(cursor):
     cursor.execute(
-        "SELECT column_name FROM user_tab_columns WHERE table_name = 'PRODUCTS' AND column_name IN ('STORE_NAME', 'STORE_LOCATION')"
+        "SELECT column_name FROM user_tab_columns WHERE table_name = 'PRODUCTS' AND column_name IN ('STORE_ID', 'STORE_NAME', 'STORE_LOCATION', 'CATEGORY')"
     )
     existing = {row[0] for row in cursor.fetchall()}
+    if 'STORE_ID' in existing:
+        current_app.logger.info('Dropping legacy PRODUCTS.STORE_ID column')
+        cursor.execute('ALTER TABLE products DROP COLUMN store_id CASCADE CONSTRAINTS')
     if 'STORE_NAME' not in existing:
         current_app.logger.info('Adding missing PRODUCTS.STORE_NAME column')
         cursor.execute("ALTER TABLE products ADD (store_name VARCHAR2(200 CHAR))")
     if 'STORE_LOCATION' not in existing:
         current_app.logger.info('Adding missing PRODUCTS.STORE_LOCATION column')
         cursor.execute("ALTER TABLE products ADD (store_location VARCHAR2(255 CHAR))")
+    if 'CATEGORY' not in existing:
+        current_app.logger.info('Adding missing PRODUCTS.CATEGORY column')
+        cursor.execute("ALTER TABLE products ADD (category VARCHAR2(100 CHAR))")
 
 @bp.route('/')
 @admin_required
 def index():
     db = get_db()
     cursor = db.cursor()
-    try:
-        cursor.execute('SELECT id, name, price, stock, image_url, category FROM products ORDER BY name')
-        products_tuples = cursor.fetchall()
-        products = [{'id': p[0], 'name': p[1], 'price': p[2], 'stock': p[3], 'image_url': p[4], 'category': p[5]} for p in products_tuples]
-    except oracledb.DatabaseError as exc:
-        if 'ORA-00904' in str(exc):
-            # CATEGORY column missing — fall back to selecting without it
-            current_app.logger.warning('CATEGORY column missing; falling back to select without category')
-            cursor.execute('SELECT id, name, price, stock, image_url FROM products ORDER BY name')
-            products_tuples = cursor.fetchall()
-            products = [{'id': p[0], 'name': p[1], 'price': p[2], 'stock': p[3], 'image_url': p[4], 'category': None} for p in products_tuples]
-        else:
-            raise
+    ensure_products_store_fields(cursor)
+    cursor.execute('SELECT id, name, price, stock, image_url, category FROM products ORDER BY name')
+    products_tuples = cursor.fetchall()
+    products = [{'id': p[0], 'name': p[1], 'price': p[2], 'stock': p[3], 'image_url': p[4], 'category': p[5]} for p in products_tuples]
     return render_template('inventory.html', products=products)
 
 @bp.route('/create')
@@ -184,12 +184,15 @@ def add_stock(id):
 def add():
     name = request.form['name']
     category = request.form.get('category', '').strip() or None
+    if category not in CATEGORY_CHOICES:
+        category = None
     price = float(request.form['price'])
     stock = int(request.form['stock'])
     image_file = request.files.get('image')
 
     db = get_db()
     cursor = db.cursor()
+    ensure_products_store_fields(cursor)
     cursor.execute('SELECT id, stock, image_url FROM products WHERE name = :name', name=name)
     existing_product = cursor.fetchone()
 
@@ -246,12 +249,15 @@ def add():
 def edit(id):
     name = request.form['name']
     category = request.form.get('category', '').strip() or None
+    if category not in CATEGORY_CHOICES:
+        category = None
     price = float(request.form['price'])
     stock = int(request.form['stock'])
     image_file = request.files.get('image')
     
     db = get_db()
     cursor = db.cursor()
+    ensure_products_store_fields(cursor)
     cursor.execute('SELECT image_url FROM products WHERE id = :id', id=id)
     current_image = cursor.fetchone()[0]
     

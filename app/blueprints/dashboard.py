@@ -1,5 +1,5 @@
 from flask import (
-    Blueprint, render_template, jsonify
+    Blueprint, render_template, jsonify, request
 )
 from app.db import get_db
 from app.blueprints.auth import login_required
@@ -35,17 +35,36 @@ def summary_data():
 @bp.route('/api/recent-sales')
 @login_required
 def recent_sales_data():
-    """Provides the list of recent sales."""
+    """Provides the list of recent sales with an optional search filter."""
+    search_query = request.args.get('search', '').strip()
+    
     db = get_db()
     cursor = db.cursor()
     
-    cursor.execute("""
+    # Base query string
+    query = """
         SELECT s.id, s.sale_timestamp, s.total_amount, u.username
         FROM sales s
         JOIN users u ON s.user_id = u.id
-        ORDER BY s.sale_timestamp DESC
-        FETCH FIRST 10 ROWS ONLY
-    """)
+    """
+    
+    # Apply filters if search string is provided
+    if search_query:
+        if search_query.isdigit():
+            # If search input is a number, match by Sale ID or Username
+            query += " WHERE s.id = :sale_id OR LOWER(u.username) LIKE :search_param"
+            query += " ORDER BY s.sale_timestamp DESC FETCH FIRST 10 ROWS ONLY"
+            cursor.execute(query, sale_id=int(search_query), search_param=f"%{search_query.lower()}%")
+        else:
+            # Match by Username only
+            query += " WHERE LOWER(u.username) LIKE :search_param"
+            query += " ORDER BY s.sale_timestamp DESC FETCH FIRST 10 ROWS ONLY"
+            cursor.execute(query, search_param=f"%{search_query.lower()}%")
+    else:
+        # Default behavior: fetch the latest 10 sales
+        query += " ORDER BY s.sale_timestamp DESC FETCH FIRST 10 ROWS ONLY"
+        cursor.execute(query)
+        
     sales_tuples = cursor.fetchall()
     
     recent_sales = [
@@ -176,3 +195,4 @@ def inventory_data():
         }]
     }
     return jsonify(chart_data)
+

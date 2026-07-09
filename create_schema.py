@@ -29,6 +29,8 @@ with app.app_context():
         return cursor.fetchone() is not None
 
     script_text = SCRIPT_PATH.read_text(encoding='utf-8')
+    # Remove SQL line comments so CREATE TABLE statements can be detected correctly.
+    script_text = re.sub(r'--.*?(\r?\n|$)', '\n', script_text)
     statements = [stmt.strip() for stmt in script_text.split(';') if stmt.strip()]
 
     # Drop legacy store-related tables before creating the current schema
@@ -54,6 +56,14 @@ with app.app_context():
             print(f'Executed: {stmt.splitlines()[0][:120]}')
         except Exception as exc:
             print(f'Error executing statement: {stmt[:80]}...')
+            raise
+
+    if table_exists('PRODUCTS') and column_exists('PRODUCTS', 'STORE_ID'):
+        try:
+            cursor.execute('ALTER TABLE products DROP COLUMN store_id CASCADE CONSTRAINTS')
+            print('Dropped legacy PRODUCTS.STORE_ID column')
+        except Exception as exc:
+            print(f'Failed to drop PRODUCTS.STORE_ID column: {exc}')
             raise
 
     if table_exists('PRODUCTS') and not column_exists('PRODUCTS', 'STORE_NAME'):

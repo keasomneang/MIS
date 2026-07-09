@@ -86,7 +86,13 @@
                                         </div>
                                             <div class="mb-3">
                                                 <label class="form-label">Category</label>
-                                                <input type="text" class="form-control" name="category" value="{{ product.category or '' }}">
+                                                <select class="form-control" name="category">
+                                                    <option value="">(no category)</option>
+                                                    <option value="Drink" {% if product.category == 'Drink' %}selected{% endif %}>Drink</option>
+                                                    <option value="Food" {% if product.category == 'Food' %}selected{% endif %}>Food</option>
+                                                    <option value="Electronics" {% if product.category == 'Electronics' %}selected{% endif %}>Electronics</option>
+                                                    <option value="Other" {% if product.category == 'Other' %}selected{% endif %}>Other</option>
+                                                </select>
                                             </div>
                                         <div class="mb-3">
                                             <label class="form-label">Change Image</label>
@@ -137,7 +143,13 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Category</label>
-                        <input type="text" class="form-control" name="category" placeholder="e.g., Drink, Food, Electronics">
+                        <select class="form-select" name="category">
+                            <option value="">Choose a category</option>
+                            <option value="Drink">Drink</option>
+                            <option value="Food">Food</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Other">Other</option>
+                        </select>
                     </div>
                 </div>
                 <div class="modal-footer">
